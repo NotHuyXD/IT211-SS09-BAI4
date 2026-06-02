@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration>
+
+    <!-- Thư mục lưu log -->
+    <property name="LOG_PATH" value="logs"/>
+
+    <!-- Tên file log chính -->
+    <property name="LOG_FILE" value="${LOG_PATH}/app.log"/>
+
+    <!-- Format log dùng chung -->
+    <property name="LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"/>
+
+    <!-- ===================== -->
+    <!-- PROFILE DEV -->
+    <!-- ===================== -->
+    <springProfile name="dev">
+
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>${LOG_PATTERN}</pattern>
+            </encoder>
+        </appender>
+
+        <!-- Dev cần log chi tiết để debug -->
+        <root level="DEBUG">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+
+    </springProfile>
+
+    <!-- ===================== -->
+    <!-- PROFILE PROD -->
+    <!-- ===================== -->
+    <springProfile name="prod">
+
+        <appender name="ROLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+            <!-- File log hiện tại -->
+            <file>${LOG_FILE}</file>
+
+            <encoder>
+                <pattern>${LOG_PATTERN}</pattern>
+                <charset>UTF-8</charset>
+            </encoder>
+
+            <!-- Cắt file khi quá 10MB, nén file cũ, giữ tối đa 30 ngày -->
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+
+                <!-- Tên file log sau khi được cắt và nén -->
+                <fileNamePattern>${LOG_PATH}/app.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+
+                <!-- Mỗi file tối đa 10MB -->
+                <maxFileSize>10MB</maxFileSize>
+
+                <!-- Giữ log tối đa 30 ngày -->
+                <maxHistory>30</maxHistory>
+
+            </rollingPolicy>
+        </appender>
+
+        <!-- Prod chỉ ghi INFO trở lên: INFO, WARN, ERROR -->
+        <root level="INFO">
+            <appender-ref ref="ROLLING_FILE"/>
+        </root>
+
+    </springProfile>
+
+</configuration>
